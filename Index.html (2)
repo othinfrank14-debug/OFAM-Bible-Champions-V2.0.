@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082e78">
+<title>OFAM Bible Champions V2.0</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--blue:#0757b8;--dark:#082e78;--gold:#ffd447;--ink:#14294b;--muted:#63748e;--bg:#f3f7ff;--line:#dce7f5;--green:#167348}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#eaf2ff,#f7f9fd 360px);color:var(--ink);font:15px/1.55 system-ui,Arial,sans-serif}
+header{background:linear-gradient(115deg,#061f68,var(--blue) 65%,#148de0);color:white;padding:16px max(16px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 5px 18px #062b6b25}
+h1{font-size:21px;margin:0}header p{margin:2px 0;color:#dceaff;font-size:12px}main{max-width:1120px;margin:20px auto;padding:0 15px}
+.hero,.card,.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 3px 12px #153d6b08}
+.hero{background:linear-gradient(110deg,#e4efff,#fff8dc);display:flex;justify-content:space-between;align-items:center;gap:14px}.hero h2{margin:0 0 5px}.art{font-size:43px}
+.tabs,.actions,.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button,input,select,textarea{font:inherit;border:1px solid #cbd8e8;border-radius:10px;padding:10px 12px;background:white;color:var(--ink);max-width:100%}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.primary,.tabs button.active{background:var(--blue);border-color:var(--blue);color:white}.gold{background:var(--gold);border-color:#e5b927;color:#473500}.danger{color:#a32727;border-color:#e8baba}
+input,select,textarea{width:100%;margin:4px 0 10px}label{display:block;font-weight:650;margin-top:8px}
+.hidden{display:none!important}.muted,small{color:var(--muted)}.note{background:#fff8df;border:1px solid #f0dfa6;border-radius:12px;padding:11px;margin:10px 0;font-size:13px}
+.feedback{padding:10px;border-radius:10px;background:#edf4ff;margin:10px 0}.good{background:#e7f7eb}.bad{background:#fff0ec}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:#f1f6ff;border-radius:12px;padding:12px;margin:0}.stat strong{display:block;font-size:23px}
+.question{font-size:19px;font-weight:700;margin:12px 0}.answers{display:grid;gap:8px}.answers button{text-align:left}.answers button.chosen{outline:3px solid #8bb8f2;background:#edf5ff}
+.story-card h3{margin:3px 0}.story-emoji{font-size:30px}.story-card{display:flex;flex-direction:column;gap:7px}.story-card button{margin-top:auto;align-self:flex-start}
+.puzzle-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:520px}.puzzle-board button{min-height:62px;font-weight:700;background:#edf4ff;border:2px solid #c5d8f2}.puzzle-board button.selected{background:#fff0b8;border-color:#d4a800}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e3eaf3}th{color:var(--muted)}.tablewrap{overflow:auto}
+.badge{display:inline-block;border-radius:99px;background:#eaf2ff;color:#174f99;padding:3px 9px;font-size:12px;font-weight:650}
+.modal{position:fixed;inset:0;background:#061b48b8;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.modalbox{background:#fff;border-radius:16px;max-width:650px;width:100%;max-height:85vh;overflow:auto;padding:20px}.modalhead{display:flex;justify-content:space-between;gap:10px;align-items:center}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:12px}
+@media(max-width:720px){.grid,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero{align-items:flex-start}.tabs button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>🏆 OFAM Bible Champions V2.0</h1><p>Jifunze Biblia • Cheza • Shindana • Kua katika Neno</p></div>
+ <div id="sessionInfo">Mgeni</div>
+</header>
+<main>
+ <section class="hero"><div><h2>Karibu OFAM Bible Champions!</h2><p>Jifunze Neno la Mungu kwa furaha, cheza michezo na fuatilia maendeleo yako.</p><span class="badge">Toleo la wavuti • Bluu na Dhahabu</span></div><div class="art">📖🏆</div></section>
+ <nav class="tabs" aria-label="Menyu kuu">
+  <button class="active" data-tab="home">Mwanzo</button><button data-tab="register">Usajili / Ingia</button><button data-tab="quiz">Maswali</button><button data-tab="stories">Hadithi za Biblia</button><button data-tab="puzzle">Bible Puzzle</button><button data-tab="competition">Mashindano</button><button data-tab="board">Washindi</button><button data-tab="teacher">Mwalimu</button><button data-tab="admin">Msimamizi</button><button data-tab="apk">Android APK</button>
+ </nav>
+
+ <section id="home" class="tab">
+  <div class="grid">
+   <div class="card"><h3>📖 Jifunze Biblia</h3><p>Jibu maswali ya Biblia katika viwango tofauti na ujipime maarifa yako.</p><button class="primary" onclick="showTab('quiz')">Anza maswali</button></div>
+   <div class="card"><h3>📚 Maktaba ya hadithi</h3><p>Soma muhtasari wa hadithi 20 za Biblia na funzo lake.</p><button onclick="showTab('stories')">Fungua maktaba</button></div>
+   <div class="card"><h3>🧩 Bible Puzzle</h3><p>Panga maneno ya mstari wa Biblia kwa mpangilio sahihi.</p><button onclick="showTab('puzzle')">Cheza puzzle</button></div>
+   <div class="card"><h3>🏅 Mashindano</h3><p>Jiunge na mashindano na angalia nafasi yako kwenye ubao wa washindi.</p><button onclick="showTab('competition')">Tazama mashindano</button></div>
+  </div>
+  <div class="note"><b>Usalama:</b> Watoto watumie jina la kuonekana tu. Tumia barua pepe ya mzazi/mlezi inapohitajika. Usiweke namba ya simu, anuani au taarifa binafsi kwenye jina la mtumiaji.</div>
+  <div class="card"><h3>🌟 Kauli mbiu</h3><p>“Jifunze Neno, Ishi Neno.” Lengo la OFAM Bible Champions ni kusaidia watoto, vijana na walimu kujifunza Biblia kwa njia shirikishi.</p></div>
+ </section>
+
+ <section id="register" class="tab hidden"><div class="grid">
+  <div class="card"><h2>📝 Fungua akaunti</h2><p class="muted">Akaunti hutumia Supabase Auth. Kwa mtoto, tumia barua pepe ya mzazi/mlezi inapofaa.</p>
+   <label>Jina la kuonekana</label><input id="displayName" maxlength="30" placeholder="Mfano: Amani123">
+   <label>Kundi la umri</label><select id="ageGroup"><option value="5-7">Miaka 5–7</option><option value="8-10">Miaka 8–10</option><option value="11-13">Miaka 11–13</option><option value="14-16">Miaka 14–16</option><option value="17+">Miaka 17 au zaidi</option><option value="adult">Mtu mzima</option></select>
+   <label>Barua pepe</label><input id="email" type="email" autocomplete="email" placeholder="barua pepe">
+   <label>Nenosiri (angalau herufi 6)</label><input id="password" type="password" autocomplete="new-password" placeholder="Nenosiri">
+   <div class="actions"><button class="primary" id="signupBtn">Fungua akaunti</button><button id="loginBtn">Ingia</button><button id="logoutBtn">Toka</button></div><div id="authMsg" class="feedback" aria-live="polite">Jaza taarifa kisha chagua kufungua akaunti au kuingia.</div>
+  </div>
+  <div class="card"><h2>👤 Hali ya akaunti</h2><div id="profileInfo" class="muted">Hujaingia bado.</div><p class="muted">Akaunti yako itatumika kuhifadhi matokeo na ushiriki wa mashindano pale database inapokuwa imesanidiwa.</p></div>
+ </div></section>
+
+ <section id="quiz" class="tab hidden"><div class="card">
+  <h2>🧠 Maswali ya Biblia</h2><p class="muted">Chagua kiwango, kisha jibu maswali matano. Kila jibu sahihi ni alama moja.</p>
+  <label>Kiwango cha maswali</label><select id="quizLevel"><option value="Msingi">Msingi</option><option value="Kati">Kati</option><option value="Juu">Juu</option></select>
+  <div class="stats"><div class="stat"><small>Swali</small><strong id="qNum">0/5</strong></div><div class="stat"><small>Alama</small><strong id="score">0</strong></div><div class="stat"><small>Usahihi</small><strong id="percent">0%</strong></div><div class="stat"><small>Kiwango</small><strong id="levelLabel">Msingi</strong></div></div>
+  <div class="question" id="question">Bonyeza “Anza maswali”.</div><div class="answers" id="answers"></div><div id="quizMsg" class="feedback">Chagua jibu sahihi.</div>
+  <div class="actions"><button class="primary" id="nextBtn">Anza maswali</button><button id="restartBtn">Anza upya</button></div>
+  <p class="muted">Kumbuka: kufaulu kwa 80% au zaidi kunahesabiwa kama umemudu kiwango hiki. Huu ni ufuatiliaji wa kujifunza, si cheti rasmi.</p>
+ </div></section>
+
+ <section id="stories" class="tab hidden"><div class="card"><h2>📚 Maktaba ya hadithi 20 za Biblia</h2><p class="muted">Chagua hadithi ili kusoma muhtasari na funzo lake.</p><input id="storySearch" placeholder="Tafuta hadithi..." aria-label="Tafuta hadithi"><div id="storyGrid" class="grid"></div></div></section>
+ <section id="puzzle" class="tab hidden"><div class="card"><h2>🧩 Bible Puzzle: Panga mstari</h2><p>Gusa vipande vya maneno kwa mpangilio sahihi. Ukikosea, jaribu tena.</p><div class="note" id="puzzleReference">Rejea: Zaburi 119:105</div><div id="puzzleHint" class="muted"></div><div id="puzzleBoard" class="puzzle-board"></div><div class="actions"><button class="primary" id="checkPuzzle">Kagua mpangilio</button><button id="newPuzzle">Mstari mwingine</button></div><div id="puzzleMsg" class="feedback">Panga maneno ili kuunda mstari.</div></div></section>
+
+ <section id="competition" class="tab hidden"><div class="grid">
+  <div class="card"><h2>🏅 Mashindano ya OFAM</h2><p>Jiandikishe kushiriki mashindano. Orodha ya mashindano na usajili wa mtandaoni huhitaji jedwali la mashindano kwenye Supabase.</p><div id="competitionList" class="note">Inapakia mashindano...</div><button class="primary" id="loadCompetitions">Sasisha mashindano</button></div>
+  <div class="card"><h2>📝 Usajili wa mashindano</h2><label>Jina la mashindano</label><select id="competitionChoice"><option value="">Chagua mashindano</option></select><label>Jina la timu (si lazima)</label><input id="teamName" maxlength="40" placeholder="Mfano: Timu ya Tumaini"><button class="primary" id="joinCompetition">Jiandikishe</button><div id="competitionMsg" class="feedback">Ingia kwenye akaunti kabla ya kujiandikisha.</div></div>
+ </div></section>
+
+ <section id="board" class="tab hidden"><div class="card"><h2>🏆 Ubao wa washindi</h2><p class="muted">Matokeo yanaonyeshwa kwa jina la kuonekana, alama na asilimia.</p><button class="primary" id="refreshBoard">Sasisha ubao</button><div id="boardMsg" class="feedback">Inasubiri kupakia matokeo.</div><div class="tablewrap"><table><thead><tr><th>#</th><th>Mwanafunzi</th><th>Kiwango</th><th>Alama</th><th>%</th></tr></thead><tbody id="boardRows"><tr><td colspan="5">Bado hakuna matokeo.</td></tr></tbody></table></div></div></section>
+
+ <section id="teacher" class="tab hidden"><div class="card"><h2>👩‍🏫 Teacher Dashboard</h2><p class="muted">Dashibodi hii inaonyesha matokeo ya akaunti ya mwalimu pale sera za database zinaporuhusu. Mwalimu anaweza kupakua ripoti ya matokeo yanayoonekana kwenye ubao wa umma.</p><div id="teacherMsg" class="feedback">Ingia ili kuendelea.</div><div class="stats"><div class="stat"><small>Matokeo yangu</small><strong id="teacherCount">—</strong></div><div class="stat"><small>Wastani wa alama</small><strong id="teacherAvg">—</strong></div></div><div class="actions"><button class="primary" id="teacherLoad">Pakia matokeo yangu</button><button id="teacherExport">Pakua CSV ya ubao</button></div><div class="tablewrap"><table><thead><tr><th>Tarehe</th><th>Kiwango</th><th>Alama</th><th>%</th></tr></thead><tbody id="teacherRows"><tr><td colspan="4">Hakuna taarifa zilizopakiwa.</td></tr></tbody></table></div></div></section>
+
+ <section id="admin" class="tab hidden"><div class="card"><h2>🔐 OFAM Owner / Admin Control Panel</h2><p class="muted">Eneo hili hufunguka kwa akaunti ambayo role yake kwenye jedwali profiles ni admin. Usalama wa mwisho unasimamiwa na RLS ya Supabase.</p><div id="adminMsg" class="feedback">Inakagua ruhusa...</div><div id="adminContent" class="hidden"><div class="stats"><div class="stat"><small>Matokeo yote</small><strong id="adminResults">—</strong></div><div class="stat"><small>Washiriki walioonekana</small><strong id="adminNames">—</strong></div></div><div class="actions"><button class="primary" id="adminRefresh">Sasisha takwimu</button><button id="adminExport">Pakua ripoti CSV</button></div><p class="note">Uongezaji wa akaunti, kubadilisha role, na kufuta rekodi hakuruhusiwi kutoka kwenye browser hii. Fanya mabadiliko hayo kwa njia salama ya admin/database ili kuzuia mtu kujipa mamlaka.</p><div class="tablewrap"><table><thead><tr><th>Jina</th><th>Kiwango</th><th>Alama</th><th>%</th></tr></thead><tbody id="adminRows"></tbody></table></div></div></div></section>
+
+ <section id="apk" class="tab hidden"><div class="card"><h2>📱 Pakua OFAM Bible Champions Android App</h2><p>Sehemu hii imeandaliwa kwa kiungo cha APK rasmi.</p><div class="note">APK haijaunganishwa bado. Weka kiungo cha faili la APK lililojaribiwa na kusainiwa kabla ya kuwezesha upakuaji. Usipakue APK kutoka chanzo usichokiamini.</div><button disabled>APK itapatikana baada ya kuchapishwa</button></div></section>
+</main>
+<div id="storyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">Hadithi ya Biblia</h2><button id="closeStory">Funga ✕</button></div><div id="storyBody"></div></div></div>
+<footer>OFAM Bible Champions V2.0 • “Jifunze Neno, Ishi Neno”</footer>
+
+<script>
+/* Mipangilio ya Supabase: publishable key inaweza kuwekwa kwenye tovuti; usiweke service_role key hapa. */
+const SUPABASE_URL="https://fafjqqmhsfiqiastolba.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_046B3wxUKGMoK-4qlNepQg_pQjRZ-nY";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,currentProfile=null,order=[],pos=0,points=0,answered=false,activeQuestions=[],lastBoard=[];
+const questionBank=[
+{level:"Msingi",q:"Nani alijenga safina kwa maagizo ya Mungu?",a:["Musa","Nuhu","Daudi","Petro"],c:1,ref:"Mwanzo 6:14"},
+{level:"Msingi",q:"Yesu alizaliwa katika mji gani?",a:["Yerusalemu","Nazareti","Bethlehemu","Yeriko"],c:2,ref:"Luka 2:4–7"},
+{level:"Msingi",q:"Ni nani aliyeshinda Goliathi?",a:["Daudi","Sauli","Samsoni","Yusufu"],c:0,ref:"1 Samweli 17"},
+{level:"Msingi",q:"Mungu aliumba ulimwengu kwa siku ngapi kabla ya kupumzika siku ya saba?",a:["Sita","Saba","Nane","Tano"],c:0,ref:"Mwanzo 1–2"},
+{level:"Msingi",q:"Ni nani aliyemezwa na samaki mkubwa?",a:["Yona","Eliya","Danieli","Paulo"],c:0,ref:"Yona 1:17"},
+{level:"Msingi",q:"Yesu alikuwa na wanafunzi wangapi wa karibu?",a:["7","10","12","14"],c:2,ref:"Mathayo 10:1–4"},
+{level:"Msingi",q:"Ni kitabu gani kinaanza Biblia?",a:["Zaburi","Mathayo","Mwanzo","Warumi"],c:2,ref:"Mwanzo 1:1"},
+{level:"Msingi",q:"Nani aliongoza Waisraeli kutoka Misri?",a:["Musa","Yoshua","Daudi","Isaya"],c:0,ref:"Kutoka 3–14"},
+{level:"Msingi",q:"Nani alitupwa katika tundu la simba?",a:["Yona","Danieli","Petro","Ayubu"],c:1,ref:"Danieli 6"},
+{level:"Msingi",q:"Yesu alifufuka siku ya ngapi?",a:["Siku ya kwanza","Siku ya pili","Siku ya saba","Baada ya siku 40"],c:0,ref:"Luka 24:1–7"},
+{level:"Kati",q:"Ni nani aliyekuwa mama yake Samweli?",a:["Ruthu","Hana","Esta","Debora"],c:1,ref:"1 Samweli 1"},
+{level:"Kati",q:"Malkia Esta aliishi katika ufalme gani?",a:["Misri","Uajemi","Roma","Israeli"],c:1,ref:"Esta 1–8"},
+{level:"Kati",q:"Ni nani aliyemsaidia Yesu kubeba msalaba?",a:["Simoni wa Kirene","Yohana","Zakayo","Nikodemo"],c:0,ref:"Marko 15:21"},
+{level:"Kati",q:"Paulo alikuwa akiitwa nani kabla ya kuitwa Paulo?",a:["Sauli","Simoni","Yuda","Barnaba"],c:0,ref:"Matendo 9:1–19"},
+{level:"Kati",q:"Ni kitabu gani kinaeleza kuhusu upendo katika sura ya 13?",a:["Warumi","1 Wakorintho","Waebrania","Ufunuo"],c:1,ref:"1 Wakorintho 13"},
+{level:"Kati",q:"Nani alitafsiri ndoto za Farao?",a:["Yusufu","Musa","Haruni","Danieli"],c:0,ref:"Mwanzo 41"},
+{level:"Kati",q:"Ni nani aliyekuwa mke wa Abrahamu?",a:["Rebeka","Sara","Raheli","Lea"],c:1,ref:"Mwanzo 17–21"},
+{level:"Kati",q:"Yesu alifanya muujiza wake wa kwanza katika mji gani?",a:["Kana","Nazareti","Bethania","Yeriko"],c:0,ref:"Yohana 2:1–11"},
+{level:"Kati",q:"Ni nani aliyekuwa mtoza ushuru aliyepanda juu ya mkuyu kumwona Yesu?",a:["Mathayo","Zakayo","Lazaro","Bartimayo"],c:1,ref:"Luka 19:1–10"},
+{level:"Kati",q:"Ni nani aliyekuwa mwamuzi mwanamke wa Israeli?",a:["Debora","Miriamu","Ruthu","Hulda"],c:0,ref:"Waamuzi 4"},
+{level:"Juu",q:"Melkizedeki alikuwa mfalme wa mji gani?",a:["Sodoma","Salemu","Yeriko","Hebroni"],c:1,ref:"Mwanzo 14:18"},
+{level:"Juu",q:"Ni nabii gani aliyemkabili mfalme Daudi kuhusu dhambi yake?",a:["Nathani","Gadi","Eliya","Elisha"],c:0,ref:"2 Samweli 12"},
+{level:"Juu",q:"Kanisa la kwanza lilipokea Roho Mtakatifu siku gani ya sikukuu?",a:["Pasaka","Pentekoste","Vibanda","Baragumu"],c:1,ref:"Matendo 2"},
+{level:"Juu",q:"Ni nani aliyeandika sehemu kubwa ya nyaraka za Agano Jipya?",a:["Petro","Paulo","Yakobo","Yohana Marko"],c:1,ref:"Nyaraka za Paulo"},
+{level:"Juu",q:"Katika Ufunuo, makanisa saba yalikuwa katika eneo gani?",a:["Galatia","Asia","Makedonia","Yudea"],c:1,ref:"Ufunuo 1–3"},
+{level:"Juu",q:"Ni nani aliyekuwa kuhani mkuu wakati Yesu alipokamatwa?",a:["Kayafa","Zakaria","Anasi","Gamalieli"],c:0,ref:"Mathayo 26:57"},
+{level:"Juu",q:"Ni kitabu gani kinaeleza maono ya bonde la mifupa mikavu?",a:["Isaya","Ezekieli","Yeremia","Danieli"],c:1,ref:"Ezekieli 37"},
+{level:"Juu",q:"Timotheo alitoka eneo gani?",a:["Listra","Antiokia","Korintho","Efeso"],c:0,ref:"Matendo 16:1"},
+{level:"Juu",q:"Ni nani aliyekuwa mwandishi wa kitabu cha Matendo ya Mitume?",a:["Luka","Paulo","Petro","Marko"],c:0,ref:"Luka 1:1–4; Matendo 1:1"},
+{level:"Juu",q:"Ni mfalme gani aliomba hekima kutoka kwa Mungu?",a:["Sauli","Daudi","Sulemani","Hezekia"],c:2,ref:"1 Wafalme 3:5–12"}
+];
+const stories=[
+["Uumbaji","🌍","Mwanzo 1–2","Mungu aliumba mbingu, dunia, mimea, wanyama na wanadamu. Aliona uumbaji wake kuwa mwema na akapumzika siku ya saba.","Mungu ndiye Muumba; tunapaswa kuitunza dunia na kumshukuru."],
+["Adamu na Hawa","🌳","Mwanzo 2–3","Adamu na Hawa waliishi katika bustani ya Edeni. Walipoasi agizo la Mungu, dhambi na matokeo yake vikaingia katika maisha ya wanadamu.","Tii maagizo ya Mungu na chagua yaliyo mema."],
+["Nuhu na safina","🚢","Mwanzo 6–9","Mungu alimwambia Nuhu ajenge safina. Nuhu alitii, akaiokoa familia yake na wanyama wakati wa gharika. Baadaye Mungu akaweka upinde wa mvua kuwa ishara ya agano.","Utii na imani ni muhimu hata wengine wasipoelewa."],
+["Mnara wa Babeli","🧱","Mwanzo 11:1–9","Watu walijaribu kujijengea jina kwa kujenga mnara mrefu. Mungu akavuruga lugha yao na kuwatawanya.","Unyenyekevu ni bora kuliko kiburi."],
+["Abrahamu aitwa","⭐","Mwanzo 12:1–9","Mungu alimwita Abrahamu aondoke nyumbani kwake na kwenda nchi atakayoonyeshwa. Abrahamu alitii kwa imani.","Mwamini Mungu na fuata mwongozo wake."],
+["Yusufu na ndugu zake","🌈","Mwanzo 37; 39–45","Yusufu alisalitiwa na ndugu zake na kuuzwa utumwani, lakini Mungu alikuwa pamoja naye. Baadaye akawa kiongozi Misri na kuwasamehe ndugu zake.","Mungu anaweza kuleta mema hata katika hali ngumu; samehe wengine."],
+["Musa na kichaka kinachowaka","🔥","Kutoka 3–4","Mungu alimwita Musa kupitia kichaka kilichowaka moto bila kuteketea na kumtuma kuwaongoza Waisraeli kutoka utumwani.","Mungu anaweza kumtumia mtu anayejiona dhaifu."],
+["Kutoka Misri","🌊","Kutoka 12–14","Mungu aliwaongoza Waisraeli kutoka Misri. Bahari ilifunguka na watu wakavuka salama.","Mungu ni mwaminifu na anaweza kutufungulia njia."],
+["Amri Kumi","📜","Kutoka 19–20","Mungu alimpa Musa Amri Kumi ili kuwaongoza watu wake katika uhusiano wao na Mungu na jirani zao.","Heshimu Mungu na watu wengine."],
+["Yoshua na Yeriko","🏰","Yoshua 6","Waisraeli walifuata maagizo ya Mungu kuzunguka mji wa Yeriko, na kuta zake zikaanguka.","Imani na utii vina nafasi katika safari ya maisha."],
+["Ruthu na Naomi","🌾","Ruthu 1–4","Ruthu alibaki mwaminifu kwa Naomi na kwenda naye Bethlehemu. Mungu akamfungulia njia na akawa sehemu ya ukoo wa Daudi.","Uaminifu, upendo na kujali familia ni muhimu."],
+["Daudi na Goliathi","🪨","1 Samweli 17","Daudi alimkabili Goliathi akimtegemea Mungu, si ukubwa wa silaha au nguvu zake.","Ujasiri wa kweli hutokana na kumtegemea Mungu."],
+["Eliya na manabii wa Baali","🔥","1 Wafalme 18","Eliya aliwaalika watu waone kuwa Bwana ndiye Mungu wa kweli. Mungu akajibu kwa moto juu ya madhabahu.","Mwabudu Mungu kwa moyo wote."],
+["Danieli katika tundu la simba","🦁","Danieli 6","Danieli aliendelea kumwomba Mungu licha ya amri iliyokataza maombi. Mungu akamlinda katika tundu la simba.","Dumu katika imani na uaminifu."],
+["Esta anakuwa malkia","👑","Esta 2–8","Esta alitumia nafasi yake ya malkia kuwatetea watu wake dhidi ya mpango wa kuwaangamiza.","Tumia nafasi uliyo nayo kusaidia wengine."],
+["Yona na samaki mkubwa","🐋","Yona 1–4","Yona alikimbia jukumu alilopewa na Mungu, akamezwa na samaki mkubwa, kisha akatii na kwenda Ninawi.","Mungu ni mwenye rehema; tubu na utii wito wake."],
+["Kuzaliwa kwa Yesu","⭐","Luka 1–2; Mathayo 1–2","Yesu alizaliwa Bethlehemu. Malaika walitangaza habari njema na wachungaji wakaja kumwona mtoto.","Yesu ni zawadi ya Mungu na tumkaribishe kwa furaha."],
+["Yesu alituliza dhoruba","⛵","Marko 4:35–41","Dhoruba kali ilipozuka ziwani, Yesu aliikemea na kukawa shwari. Wanafunzi walishangaa mamlaka yake.","Mwamini Yesu hata unapopitia changamoto."],
+["Msamaria mwema","❤️","Luka 10:25–37","Msamaria alimsaidia mtu aliyejeruhiwa wakati wengine walimpita. Yesu alifundisha kuwa jirani ni yule anayeonyesha huruma.","Mpende jirani kwa vitendo."],
+["Ufufuo wa Yesu","✝️","Luka 24; Yohana 20","Yesu alifufuka siku ya kwanza ya juma. Wafuasi wake walipata tumaini jipya na kupewa ujumbe wa kushuhudia.","Ufufuo wa Yesu ni msingi wa tumaini la Kikristo."]
+];
+function showTab(name){document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$(name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));if(name==="board")loadBoard();if(name==="admin")checkAdmin();if(name==="teacher")loadTeacher();}
+document.querySelectorAll(".tabs button[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function message(el,text,kind=""){el.textContent=text;el.className="feedback "+kind}
+function safeText(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+async function refreshSession(){const {data:{session}}=await supabaseClient.auth.getSession();currentUser=session?.user||null;if(currentUser)await loadProfile();else currentProfile=null;$("sessionInfo").textContent=currentUser?"Umeingia":"Mgeni";$("profileInfo").textContent=currentProfile?`${currentProfile.display_name||"Mwanafunzi"} • ${currentProfile.age_group||"Umri haujawekwa"} • ${currentProfile.role}`:"Hujaingia bado.";}
+async function loadProfile(){if(!currentUser)return;const {data,error}=await supabaseClient.from("profiles").select("id,role,display_name,age_group").eq("id",currentUser.id).maybeSingle();if(error){console.warn(error);return}currentProfile=data;}
+async function ensureProfile(){if(!currentUser)return;const {data,error}=await supabaseClient.from("profiles").select("id").eq("id",currentUser.id).maybeSingle();if(error)throw error;if(!data){const display_name=(currentUser.user_metadata?.display_name||$("displayName").value.trim()||"Mwanafunzi").slice(0,30);const age_group=currentUser.user_metadata?.age_group||$("ageGroup").value;const {error:ie}=await supabaseClient.from("profiles").insert({id:currentUser.id,role:"student",display_name,age_group});if(ie)throw ie;}await loadProfile();}
+$("signupBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value,display_name=$("displayName").value.trim(),age_group=$("ageGroup").value;if(!display_name||!email||password.length<6){message($("authMsg"),"Jaza jina, barua pepe na nenosiri lenye angalau herufi 6.","bad");return}const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{display_name,age_group}}});if(error){message($("authMsg"),error.message,"bad");return}if(data.session){currentUser=data.user;try{await ensureProfile();message($("authMsg"),"Akaunti imefunguliwa na wasifu umehifadhiwa.","good")}catch(e){message($("authMsg"),"Akaunti imefunguliwa lakini wasifu haujahifadhiwa: "+e.message,"bad")}}else message($("authMsg"),"Usajili umeanzishwa. Angalia barua pepe kuthibitisha akaunti, kisha ingia.","good");await refreshSession();};
+$("loginBtn").onclick=async()=>{const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){message($("authMsg"),error.message,"bad");return}currentUser=data.user;try{await ensureProfile();message($("authMsg"),"Umeingia kikamilifu. Karibu OFAM!","good")}catch(e){message($("authMsg"),"Umeingia lakini wasifu haujapakiwa: "+e.message,"bad")}await refreshSession();};
+$("logoutBtn").onclick=async()=>{const {error}=await supabaseClient.auth.signOut();if(error)message($("authMsg"),error.message,"bad");else message($("authMsg"),"Umetoka kwenye akaunti.","good");await refreshSession();};
+supabaseClient.auth.onAuthStateChange(()=>setTimeout(refreshSession,0));
+
+function startQuiz(){$("nextBtn").onclick=nextQuestion;const level=$("quizLevel").value;activeQuestions=questionBank.filter(q=>q.level===level);order=[...activeQuestions.keys()].sort(()=>Math.random()-.5).slice(0,5);pos=0;points=0;answered=false;$("levelLabel").textContent=level;$("nextBtn").textContent="Swali linalofuata";renderQuestion();}
+function renderQuestion(){const item=activeQuestions[order[pos]];$("qNum").textContent=`${pos+1}/5`;$("score").textContent=points;$("percent").textContent=pos?Math.round(points/pos*100)+"%":"0%";$("question").textContent=item.q;$("answers").innerHTML="";answered=false;item.a.forEach((a,i)=>{const b=document.createElement("button");b.textContent=String.fromCharCode(65+i)+". "+a;b.onclick=()=>chooseAnswer(i,b);$("answers").appendChild(b)});message($("quizMsg"),"Chagua jibu sahihi.");}
+function chooseAnswer(i,button){if(answered)return;answered=true;const item=activeQuestions[order[pos]];[...$("answers").children].forEach(b=>b.disabled=true);if(i===item.c){points++;button.classList.add("chosen");message($("quizMsg"),"Hongera! Jibu ni sahihi. Rejea: "+item.ref,"good")}else{button.classList.add("chosen");message($("quizMsg"),"Jibu sahihi ni: "+item.a[item.c]+". Rejea: "+item.ref,"bad")} $("score").textContent=points;$("percent").textContent=Math.round(points/(pos+1)*100)+"%";}
+async function finishQuiz(){const pct=Math.round(points/5*100),level=$("quizLevel").value;message($("quizMsg"),`Umemaliza! Umepata ${points}/5 (${pct}%).`,"good");$("answers").innerHTML="";if(currentUser){try{await ensureProfile();const {error}=await supabaseClient.from("ofam_results").insert({user_id:currentUser.id,student_name:currentProfile?.display_name||"Mwanafunzi",level,score:points,percent:pct});if(error)throw error;message($("quizMsg"),`Hongera! ${points}/5 (${pct}%). Matokeo yamehifadhiwa mtandaoni.`,"good");}catch(e){message($("quizMsg"),`Umemaliza ${points}/5 (${pct}%), lakini matokeo hayajahifadhiwa: ${e.message}`,"bad")}}else message($("quizMsg"),`Umemaliza ${points}/5 (${pct}%). Ingia ili kuhifadhi matokeo mtandaoni.`);$("nextBtn").textContent="Cheza tena";$("nextBtn").onclick=()=>{$("nextBtn").onclick=nextQuestion;startQuiz();};}
+function nextQuestion(){if(!order.length){startQuiz();return}if(!answered){message($("quizMsg"),"Tafadhali chagua jibu kwanza.");return}if(pos<4){pos++;renderQuestion()}else finishQuiz();}
+$("nextBtn").onclick=startQuiz;$("restartBtn").onclick=()=>{startQuiz();$("nextBtn").onclick=nextQuestion;};$("quizLevel").onchange=()=>{if(order.length){startQuiz();$("nextBtn").onclick=nextQuestion;}};
+function renderStories(filter=""){const host=$("storyGrid");host.innerHTML="";stories.forEach((s,i)=>{if(!(`${s[0]} ${s[2]} ${s[3]}`.toLowerCase().includes(filter.toLowerCase())))return;const el=document.createElement("article");el.className="card story-card";el.innerHTML=`<div class="story-emoji">${s[1]}</div><h3>${i+1}. ${safeText(s[0])}</h3><span class="badge">${safeText(s[2])}</span><p>${safeText(s[3])}</p><button data-story="${i}">Soma funzo</button>`;el.querySelector("button").onclick=()=>openStory(i);host.appendChild(el)});if(!host.children.length)host.textContent="Hakuna hadithi iliyopatikana.";}
+function openStory(i){const s=stories[i];$("modalTitle").textContent=s[0];$("storyBody").innerHTML=`<p class="badge">${safeText(s[2])}</p><p>${safeText(s[3])}</p><h3>Funzo la hadithi</h3><p>${safeText(s[4])}</p><p class="muted">Soma kifungu husika kwenye Biblia yako kwa maelezo kamili.</p>`;$("storyModal").classList.remove("hidden");}
+$("closeStory").onclick=()=>$("storyModal").classList.add("hidden");$("storyModal").onclick=e=>{if(e.target===$("storyModal"))$("storyModal").classList.add("hidden")};$("storySearch").oninput=e=>renderStories(e.target.value);
+
+const puzzles=[{ref:"Zaburi 119:105",words:["Neno","lako","ni","taa","ya","miguu","yangu"]},{ref:"Wafilipi 4:13",words:["Nayaweza","mambo","yote","katika","Kristo","anitiaye","nguvu"]},{ref:"Zaburi 23:1",words:["Bwana","ndiye","mchungaji","wangu","sitapungukiwa","na","kitu"]},{ref:"Mathayo 5:9",words:["Heri","wapatanishi","maana","hao","wataitwa","wana","wa","Mungu"]}];let puzzleCurrent=null,puzzleSelection=[];
+function newPuzzle(){puzzleCurrent=puzzles[Math.floor(Math.random()*puzzles.length)];puzzleSelection=[];$("puzzleReference").textContent="Rejea: "+puzzleCurrent.ref;$("puzzleHint").textContent="Gusa vipande kwa mpangilio wa mstari.";const shuffled=[...puzzleCurrent.words].sort(()=>Math.random()-.5);$("puzzleBoard").innerHTML="";shuffled.forEach((w,i)=>{const b=document.createElement("button");b.textContent=w;b.dataset.word=w;b.onclick=()=>{if(b.disabled)return;b.disabled=true;b.classList.add("selected");puzzleSelection.push({word:w,button:b});};$("puzzleBoard").appendChild(b)});message($("puzzleMsg"),"Panga maneno ili kuunda mstari.");}
+$("checkPuzzle").onclick=()=>{if(!puzzleCurrent||puzzleSelection.length!==puzzleCurrent.words.length){message($("puzzleMsg"),"Chagua vipande vyote kwanza.","bad");return}const answer=puzzleSelection.map(x=>x.word).join(" ");if(answer===puzzleCurrent.words.join(" ")){message($("puzzleMsg"),"Hongera! Umepanga mstari kwa usahihi. 🌟","good")}else{message($("puzzleMsg"),"Bado haijakaa sawa. Bonyeza “Mstari mwingine” ujaribu tena.","bad")}};$("newPuzzle").onclick=newPuzzle;
+
+async function loadBoard(){message($("boardMsg"),"Inapakia matokeo...");const {data,error}=await supabaseClient.from("ofam_leaderboard").select("student_name,level,score,percent,created_at").order("percent",{ascending:false}).limit(50);if(error){message($("boardMsg"),"Imeshindikana kupakia ubao: "+error.message,"bad");return}lastBoard=data||[];$("boardRows").innerHTML="";if(!lastBoard.length){$("boardRows").innerHTML='<tr><td colspan="5">Bado hakuna matokeo.</td></tr>';message($("boardMsg"),"Hakuna matokeo yaliyowasilishwa bado.");return}lastBoard.forEach((r,i)=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${i+1}</td><td>${safeText(r.student_name)}</td><td>${safeText(r.level)}</td><td>${Number(r.score)||0}</td><td>${Number(r.percent)||0}%</td>`;$("boardRows").appendChild(tr)});message($("boardMsg"),"Ubao umesasishwa.");}
+$("refreshBoard").onclick=loadBoard;
+async function loadTeacher(){if(!currentUser){message($("teacherMsg"),"Ingia kwenye akaunti kwanza.","bad");return}const {data,error}=await supabaseClient.from("ofam_results").select("level,score,percent,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);if(error){message($("teacherMsg"),"Matokeo binafsi hayajasomeka. Hakikisha sera ya SELECT ya matokeo ya mtumiaji mwenyewe imewekwa.","bad");return}const rows=data||[];$("teacherCount").textContent=rows.length;const avg=rows.length?Math.round(rows.reduce((a,r)=>a+Number(r.percent||0),0)/rows.length):0;$("teacherAvg").textContent=rows.length?avg+"%":"—";$("teacherRows").innerHTML=rows.map(r=>`<tr><td>${new Date(r.created_at).toLocaleDateString("sw-TZ")}</td><td>${safeText(r.level)}</td><td>${Number(r.score)||0}</td><td>${Number(r.percent)||0}%</td></tr>`).join("")||'<tr><td colspan="4">Bado hakuna matokeo.</td></tr>';message($("teacherMsg"),"Matokeo yako yamepakiwa.","good");}
+$("teacherLoad").onclick=loadTeacher;
+function downloadCSV(rows,name){if(!rows?.length){alert("Hakuna data ya kupakua.");return}const keys=Object.keys(rows[0]),csv=[keys.join(","),...rows.map(r=>keys.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))].join("\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+$("teacherExport").onclick=async()=>{await loadBoard();downloadCSV(lastBoard,"ofam-ubao-wa-washindi.csv")};
+async function checkAdmin(){$("adminContent").classList.add("hidden");if(!currentUser){message($("adminMsg"),"Ingia kwanza kwa akaunti ya msimamizi.","bad");return}await loadProfile();if(currentProfile?.role!=="admin"){message($("adminMsg"),"Huna ruhusa ya msimamizi. Akaunti hii si admin.","bad");return}message($("adminMsg"),"Umeidhinishwa kama msimamizi.","good");await refreshAdmin();}
+async function refreshAdmin(){const {data,error}=await supabaseClient.from("ofam_results").select("student_name,level,score,percent,created_at").order("created_at",{ascending:false}).limit(500);if(error){message($("adminMsg"),"Admin amethibitishwa lakini database hairuhusu kusoma matokeo. Ongeza sera salama ya admin SELECT.","bad");return}const rows=data||[];$("adminResults").textContent=rows.length;$("adminNames").textContent=new Set(rows.map(r=>r.student_name)).size;$("adminRows").innerHTML=rows.slice(0,100).map(r=>`<tr><td>${safeText(r.student_name)}</td><td>${safeText(r.level)}</td><td>${Number(r.score)||0}</td><td>${Number(r.percent)||0}%</td></tr>`).join("");$("adminContent").classList.remove("hidden");}
+$("adminRefresh").onclick=refreshAdmin;$("adminExport").onclick=async()=>{await refreshAdmin();const {data}=await supabaseClient.from("ofam_results").select("student_name,level,score,percent,created_at").limit(500);if(data)downloadCSV(data,"ofam-ripoti-admin.csv")};
+
+async function loadCompetitions(){const {data,error}=await supabaseClient.from("ofam_competitions").select("id,title,description,starts_at,ends_at,is_active").eq("is_active",true).order("starts_at",{ascending:true});const host=$("competitionList"),select=$("competitionChoice");select.innerHTML='<option value="">Chagua mashindano</option>';if(error){host.textContent="Mashindano ya mtandaoni bado hayajawezeshwa kwenye database. Jedwali ofam_competitions linahitajika.";message($("competitionMsg"),"Hakikisha jedwali na sera za mashindano zimeundwa Supabase.","bad");return}host.innerHTML="";(data||[]).forEach(c=>{const opt=document.createElement("option");opt.value=c.id;opt.textContent=c.title;select.appendChild(opt);const div=document.createElement("div");div.className="card";div.innerHTML=`<h3>${safeText(c.title)}</h3><p>${safeText(c.description||"")}</p><small>${c.starts_at?new Date(c.starts_at).toLocaleString("sw-TZ"):"Muda haujawekwa"}</small>`;host.appendChild(div)});if(!data?.length)host.textContent="Hakuna mashindano yaliyo wazi kwa sasa.";}
+$("loadCompetitions").onclick=loadCompetitions;
+$("joinCompetition").onclick=async()=>{if(!currentUser){message($("competitionMsg"),"Ingia kwenye akaunti kwanza.","bad");showTab("register");return}const competition_id=$("competitionChoice").value;if(!competition_id){message($("competitionMsg"),"Chagua mashindano kwanza.","bad");return}const {error}=await supabaseClient.from("ofam_competition_entries").insert({competition_id,user_id:currentUser.id,team_name:$("teamName").value.trim()||null});if(error){message($("competitionMsg"),"Usajili haujakamilika. Hakikisha jedwali ofam_competition_entries na sera zake zipo: "+error.message,"bad");return}message($("competitionMsg"),"Umejiandikisha kwenye mashindano!","good");};
+renderStories();newPuzzle();refreshSession();startQuiz();
+</script>
+</body>
+</html>
