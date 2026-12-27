@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OFAM Bible Champions V2.0</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--blue:#0757b8;--dark:#082e78;--gold:#ffd447;--ink:#14294b;--muted:#63748e;--bg:#f4f7fc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Arial}
+header{background:linear-gradient(115deg,#061f68,#075ac1 62%,#148de0);color:#fff;padding:18px max(16px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}header p{margin:2px 0;color:#dcecff;font-size:12px}
+main{max-width:1050px;margin:22px auto;padding:0 15px}.hero,.card,.stat{background:#fff;border:1px solid #e1e9f4;border-radius:16px;padding:17px;margin:12px 0}
+.hero{background:linear-gradient(110deg,#e4efff,#fff8dc);display:flex;justify-content:space-between;align-items:center;gap:12px}.hero h2{margin:0 0 6px}.art{font-size:42px}
+.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button.active{background:var(--blue);color:#fff}
+button,input,select{font:inherit;border:1px solid #d2deed;border-radius:10px;padding:10px 12px;max-width:100%}button{cursor:pointer;background:#fff;color:var(--ink)}button:disabled{opacity:.5}.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+label{display:block;font-weight:600;margin:9px 0 4px}input,select{width:100%}.muted,small{color:var(--muted)}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.question{font-size:19px;font-weight:700;margin:14px 0}.answers{display:grid;gap:8px}.answers button{text-align:left}.answers button.chosen{background:#e5f1ff;border:2px solid var(--blue)}
+.feedback{padding:11px;border-radius:10px;background:#fff5d9;margin:12px 0}.good{background:#e5f6e9}.bad{background:#fff0ed}.note{background:#fff8e5;border:1px solid #f2dfaa;padding:12px;border-radius:12px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e5ebf3}.tablewrap{overflow:auto}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{align-items:flex-start}h2{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div><h1>🏆 OFAM Bible Champions V2.0</h1><p>Jifunze Biblia • Cheza • Shindana • Kua katika Neno</p></div><div id="accountStatus">Huj eingia</div></header>
+<main>
+<section class="hero"><div><h2>Karibu OFAM Bible Champions!</h2><p>Jifunze Neno la Mungu kwa furaha na upime maarifa yako.</p></div><div class="art">📖🏆</div></section>
+<nav class="tabs">
+<button class="active" data-tab="home">Mwanzo</button><button data-tab="account">Akaunti</button><button data-tab="quiz">Maswali ya Biblia</button><button data-tab="board">Ubao wa washindi</button><button data-tab="admin" id="adminTab" class="hidden">Msimamizi</button>
+</nav>
+<section id="home" class="panel"><div class="card"><h2>Karibu kujifunza!</h2><p>Fungua sehemu ya Akaunti ili kujisajili au kuingia. Kisha jibu maswali ya Biblia na matokeo yako yatawekwa mtandaoni.</p><div class="note">Tumia jina la kuonekana lisilofichua taarifa binafsi. Kwa watoto, akaunti inapaswa kusimamiwa na mzazi au mlezi.</div></div></section>
+<section id="account" class="panel hidden">
+<div class="grid">
+<div class="card"><h2>Jisajili</h2><label>Jina la kuonekana</label><input id="regName" maxlength="30" placeholder="Mfano: Amani123"><label>Kundi la umri</label><select id="regAge"><option>5-7</option><option>8-10</option><option>11-13</option><option>14-16</option><option>17+</option></select><label barua pepe</label><input id="regEmail" type="email" autocomplete="email"><label>Nenosiri (angalau herufi 6)</label><input id="regPass" type="password" autocomplete="new-password"><button class="primary" id="signup">Fungua akaunti</button><p id="signupMsg" class="feedback hidden" aria-live="polite"></p></div>
+<div class="card"><h2>Ingia</h2><label>Barua pepe</label><input id="loginEmail" type="email" autocomplete="email"><label>Nenosiri</label><input id="loginPass" type="password" autocomplete="current-password"><button class="primary" id="login">Ingia</button> <button id="logout">Toka</button><p id="loginMsg" class="feedback hidden" aria-live="polite"></p><p id="profileInfo" class="muted">Hujaingia kwenye akaunti.</p></div>
+</div>
+</section>
+<section id="quiz" class="panel hidden"><div class="card"><h2>Maswali ya Biblia</h2><p class="muted">Jibu maswali matano. Kila jibu sahihi ni alama moja.</p><div id="quizArea"></div><button class="primary" id="nextQ">Anza maswali</button><p id="quizMsg" class="feedback hidden"></p></div></section>
+<section id="board" class="panel hidden"><div class="card"><h2>🏆 Ubao wa washindi</h2><button id="refreshBoard">Sasisha</button><div class="tablewrap"><table><thead><tr><th>Jina</th><th>Alama</th><th>%</th><th>Tarehe</th></tr></thead><tbody id="boardRows"><tr><td colspan="4">Bonyeza Sasisha.</td></tr></tbody></table></div><p class="muted">Ubao unaonyesha majina ya kuonekana na matokeo ya mashindano pekee.</p></div></section>
+<section id="admin" class="panel hidden"><div class="card"><h2>⚙️ Eneo la msimamizi</h2><p id="adminInfo">Eneo hili linapatikana kwa akaunti yenye role ya admin.</p><button id="adminRefresh" class="primary">Angalia ubao wa washindi</button><p class="muted">Usimamizi wa watumiaji, mashindano na mipangilio ya kina unahitaji sera za ziada za usalama kwenye Supabase kabla ya kuwashwa.</p></div></section>
+</main>
+<footer>OFAM Bible Champions V2.0 • “Jifunze Neno, Ishi Neno”</footer>
+<script>
+const SUPABASE_URL='https://fafjqqmhsfiqiastolba.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_046B3wxUKGMoK-4qlNepQg_pQjRZ-nY';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,currentProfile=null,questions=[],qIndex=0,score=0,answersLocked=false;
+const bank=[
+{q:'Nani alijenga safina kwa maagizo ya Mungu?',a:['Musa','Nuhu','Daudi','Petro'],c:1},
+{q:'Yesu alizaliwa katika mji gani?',a:['Nazareti','Yerusalemu','Bethlehemu','Yeriko'],c:2},
+{q:'Ni nani aliyeshinda Goliathi?',a:['Daudi','Samsoni','Yusufu','Haruni'],c:0},
+{q:'Mungu aliumba ulimwengu kwa muda gani kulingana na Mwanzo?',a:['Siku 3','Siku 6','Siku 7','Siku 40'],c:1},
+{q:'Ni kitabu gani cha kwanza katika Biblia?',a:['Kutoka','Zaburi','Mwanzo','Mathayo'],c:2},
+{q:'Yesu alikuwa na wanafunzi wangapi?',a:['10','11','12','13'],c:2},
+{q:'Nani alimezwa na samaki mkubwa?',a:['Yona','Eliya','Paulo','Yakobo'],c:0}
+];
+function msg(id,text,kind=''){const el=$(id);el.textContent=text;el.className='feedback '+kind}
+function showTab(name){document.querySelectorAll('.panel').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));}
+document.querySelectorAll('.tabs button[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function updateAccount(){ $('accountStatus').textContent=currentUser?'Umeingia':'Hujaingia';$('profileInfo').textContent=currentProfile?`Jina: ${currentProfile.display_name||'Mtumiaji'} • Nafasi: ${currentProfile.role}`:'Hujaingia kwenye akaunti.';$('adminTab').classList.toggle('hidden',!currentProfile||currentProfile.role!=='admin');}
+async function loadProfile(){if(!currentUser){currentProfile=null;updateAccount();return}const {data,error}=await db.from('profiles').select('id,role,display_name,age_group').eq('id',currentUser.id).maybeSingle();if(error){console.error(error);msg('loginMsg','Umeingia, lakini taarifa za wasifu hazijapatikana. Hakikisha sera za profiles zipo.','bad');return}currentProfile=data;updateAccount();}
+$('signup').onclick=async()=>{const name=$('regName').value.trim(),email=$('regEmail').value.trim(),password=$('regPass').value,age=$('regAge').value;if(!name||!email||password.length<6){msg('signupMsg','Jaza jina, barua pepe na nenosiri la angalau herufi 6.','bad');return}const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name}}});if(error){msg('signupMsg',error.message,'bad');return}if(data.user){const {error:pe}=await db.from('profiles').insert({id:data.user.id,role:'student',display_name:name,age_group:age});if(pe){msg('signupMsg','Akaunti imetengenezwa lakini wasifu haukuhifadhiwa: '+pe.message,'bad');return}}msg('signupMsg','Usajili umetumwa. Ikiwa uthibitishaji wa barua pepe umewashwa, fungua barua pepe yako kuthibitisha akaunti.','good');};
+$('login').onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPass').value});if(error){msg('loginMsg',error.message,'bad');return}currentUser=data.user;await loadProfile();msg('loginMsg','Umeingia kikamilifu.','good');};
+$('logout').onclick=async()=>{await db.auth.signOut();currentUser=null;currentProfile=null;updateAccount();msg('loginMsg','Umetoka kwenye akaunti.','good');};
+function renderQuestion(){const area=$('quizArea');if(qIndex>=questions.length){area.innerHTML=`<h3>Umemaliza!</h3><p>Alama zako: ${score}/${questions.length} (${Math.round(score/questions.length*100)}%)</p>`;$('nextQ').textContent='Hifadhi matokeo';$('nextQ').onclick=saveResult;return}const q=questions[qIndex];area.innerHTML=`<div class="muted">Swali ${qIndex+1} kati ya ${questions.length}</div><div class="question">${q.q}</div><div class="answers">${q.a.map((a,i)=>`<button data-answer="${i}">${a}</button>`).join('')}</div>`;area.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if(answersLocked)return;answersLocked=true;const chosen=Number(b.dataset.answer);if(chosen===q.c){score++;b.classList.add('chosen');msg('quizMsg','Sahihi! Hongera.','good')}else{b.classList.add('chosen');msg('quizMsg','Si sahihi. Jibu sahihi: '+q.a[q.c],'bad')}$('nextQ').textContent=qIndex===questions.length-1?'Maliza':'Swali linalofuata';});}
+$('nextQ').onclick=()=>{if(!questions.length||qIndex>=questions.length){questions=[...bank].sort(()=>Math.random()-.5).slice(0,5);qIndex=0;score=0;answersLocked=false;$('nextQ').textContent='Chagua jibu';$('quizMsg').classList.add('hidden');renderQuestion();return}if(!answersLocked){msg('quizMsg','Chagua jibu kwanza.','bad');return}qIndex++;answersLocked=false;renderQuestion();};
+async function saveResult(){if(!currentUser){msg('quizMsg','Ingia kwenye akaunti kwanza ili kuhifadhi matokeo.','bad');showTab('account');return}const percent=Math.round(score/questions.length*100),student_name=currentProfile?.display_name||'Mwanafunzi';const {error}=await db.from('ofam_results').insert({user_id:currentUser.id,student_name,level:'Msingi',score,percent});if(error){msg('quizMsg','Matokeo hayajahifadhiwa: '+error.message,'bad');return}msg('quizMsg','Hongera! Matokeo yako yamehifadhiwa mtandaoni.','good');$('nextQ').textContent='Cheza tena';$('nextQ').onclick=()=>{questions=[];qIndex=0;score=0;answersLocked=false;$('quizArea').innerHTML='';$('nextQ').textContent='Anza maswali';$('nextQ').onclick=startQuiz;};}
+function startQuiz(){questions=[...bank].sort(()=>Math.random()-.5).slice(0,5);qIndex=0;score=0;answersLocked=false;$('quizMsg').classList.add('hidden');$('nextQ').textContent='Chagua jibu';$('nextQ').onclick=advance;renderQuestion();}
+function advance(){if(!answersLocked){msg('quizMsg','Chagua jibu kwanza.','bad');return}qIndex++;answersLocked=false;renderQuestion();$('nextQ').textContent=qIndex===questions.length?'Maliza':'Swali linalofuata';$('nextQ').onclick=qIndex===questions.length?saveResult:advance;}
+$('nextQ').onclick=startQuiz;
+async function loadBoard(){const {data,error}=await db.from('ofam_leaderboard').select('student_name,level,score,percent,created_at').order('percent',{ascending:false}).limit(50);if(error){$('boardRows').innerHTML='<tr><td colspan="4">Imeshindikana kupakia ubao: '+error.message+'</td></tr>';return}$('boardRows').innerHTML=(data||[]).map(r=>`<tr><td>${escapeHtml(r.student_name)}</td><td>${r.score}</td><td>${r.percent}%</td><td>${new Date(r.created_at).toLocaleDateString('sw-TZ')}</td></tr>`).join('')||'<tr><td colspan="4">Bado hakuna matokeo.</td></tr>';}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('refreshBoard').onclick=loadBoard;$('adminRefresh').onclick=loadBoard;
+db.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;await loadProfile();});
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;loadProfile();});
+</script>
+</body>
+</html>
